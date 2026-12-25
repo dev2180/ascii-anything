@@ -9,7 +9,7 @@ jobs:
       matrix:
         cc: [gcc, clang]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg zlib1g-dev python3-numpy clang
       - run: make CC=${{ matrix.cc }} CFLAGS="-O3 -march=native -ffast-math -Wall -Wextra -Werror"
       - run: make test
