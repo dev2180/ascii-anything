@@ -1,0 +1,38 @@
+<!doctype html><meta charset=utf8><title>ascii anything</title>
+<style>body{margin:0;background:#111;color:#aaa;font:14px monospace}canvas{display:block;margin:auto;image-rendering:pixelated}#s{padding:4px}</style>
+<canvas id=c></canvas><div id=s>connecting…</div>
+<script>
+const cv = document.getElementById('c'), g = cv.getContext('2d'), st = document.getElementById('s');
+let img, px;
+async function inflate(b) { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); }
+function apply(d) {                                 // paint only the cells that changed
+  const W = d[0] | d[1] << 8, H = d[2] | d[3] << 8, mode = d[4], N = W * H, half = mode === 0;
+  const pw = half ? 1 : 2, w = W * pw;
+  if (!img || img.width !== w || img.height !== H * 2) { cv.width = w; cv.height = H * 2; cv.style.aspectRatio = W + '/' + H * 2; cv.style.width = `min(100vw, calc((100vh - 24px) * ${W / (H * 2)}))`; img = g.createImageData(w, H * 2); px = new Uint32Array(img.data.buffer); }
+  const h = H * 2, bw = 8 * pw, old = px.slice(); let o = 5;   // 1. move blocks of the last picture
+  for (let by = 0; by < h; by += 16) for (let bx = 0; bx < w; bx += bw) {
+    const mx = d[o++] - 8, my = d[o++] - 8; if (!mx && !my) continue;
+    const ex = Math.min(bw, w - bx), ey = Math.min(16, h - by);
+    for (let y = 0; y < ey; y++) { const s = (by + my + y) * w + bx + mx; px.set(old.subarray(s, s + ex), (by + y) * w + bx); }
+  }
+  const map = o; o += N + 7 >> 3;                               // 2. repaint cells the move got wrong
+  const n = (d.length - o) / 7, v = [2, 2, 2, 2, 2, 2]; let j = 0;
+  for (let i = 0; i < N; i++) if (d[map + (i >> 3)] >> (i & 7) & 1) {
+    for (let k = 0; k < 6; k++) v[k] = v[k] + (d[o + n * (k + 1) + j] << 2) & 255;
+    const m = d[o + j++], f = (0xff000000 | v[2] << 16 | v[1] << 8 | v[0]) >>> 0, b = (0xff000000 | v[5] << 16 | v[4] << 8 | v[3]) >>> 0;
+    const p = (i / W | 0) * 2 * w + i % W * pw;
+    px[p] = m & 1 ? f : b; px[p + w] = m & 4 ? f : b;
+    if (!half) { px[p + 1] = m & 2 ? f : b; px[p + w + 1] = m & 8 ? f : b; }
+  }
+  g.putImageData(img, 0, 0);
+}
+if (location.protocol.startsWith('http') && !window.NO_LIVE) {
+  const ws = new WebSocket('ws://' + location.host); ws.binaryType = 'arraybuffer';
+  let q = Promise.resolve(), n = 0, by = 0, t = performance.now(); window.total = 0;
+  ws.onmessage = e => q = q.then(async () => {
+    apply(await inflate(e.data)); ws.send('R'); n++; total++; by += e.data.byteLength;
+    const now = performance.now(); if (now - t > 1000) { st.textContent = `${(n * 1e3 / (now - t)).toFixed(0)} fps  ${(by / n / 1e3).toFixed(0)} KB/frame`; n = by = 0; t = now; }
+  });
+  ws.onclose = () => q.then(() => st.textContent += '  (ended)');
+}
+</script>

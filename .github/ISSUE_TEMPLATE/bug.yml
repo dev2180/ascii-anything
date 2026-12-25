@@ -1,0 +1,12 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: Include the exact command. A screenshot helps for picture problems. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Terminal and operating system, placeholder: "Windows Terminal, WSL2 Ubuntu 24.04" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: The lines aa prints when it ends, render: text }

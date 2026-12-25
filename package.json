@@ -1,0 +1,9 @@
+{
+  "name": "ascii-anything",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Real-time video and images as terminal characters",
+  "scripts": { "start": "node web/serve.js" },
+  "dependencies": { "ws": "^8.0.0" }
+}
