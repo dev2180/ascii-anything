@@ -41,5 +41,3 @@ Write a `cell_yourstyle` function that turns one block of pixels into a `Cell`. 
 ## Code style
 
 Plain C, four spaces, no new dependencies without a discussion. Comments explain why, not what.
-
-By contributing, you agree that your work is released under the MIT licence.

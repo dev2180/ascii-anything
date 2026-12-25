@@ -86,8 +86,6 @@ On a simulated terminal that accepts 2 MB/s, a 300-frame clip where everything m
 
 Help is welcome, and the list above is a good place to start. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, tests and what a pull request needs.
 
-## Licence
-
-[MIT](LICENSE)
+## Credits
 
 The preview photo is Chelsea the cat, from the scikit-image sample data.
